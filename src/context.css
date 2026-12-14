@@ -1,0 +1,58 @@
+.editor-context {
+  position: fixed;
+  z-index: 45;
+  min-width: 206px;
+  max-width: min(340px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 6px;
+  background: var(--float);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 42px #12291d21,
+    0 2px 6px #162a2312;
+  border-radius: 13px;
+  color: var(--fg);
+}
+.editor-context .context-kind {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  padding: 5px 10px 7px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.editor-context button {
+  display: flex;
+  width: 100%;
+  padding: 0 10px;
+  height: 32px;
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 13px;
+}
+.editor-context button svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ui);
+}
+.editor-context hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 5px;
+}
+.editor-context .hot {
+  background: var(--hover);
+}
+.editor-context button.danger:hover,
+.editor-context button.danger:hover svg {
+  color: #cf5548;
+}
+.editor-context button:disabled {
+  opacity: 0.46;
+  cursor: default;
+  background: none;
+}

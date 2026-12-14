@@ -1,0 +1,102 @@
+.md-tint {
+  border-radius: 0.16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cm-editor .md-ink :is(.StrongEmphasis, .doc-link),
+.preview span[style] mark {
+  color: inherit;
+}
+body:is([data-theme='night'], [data-theme='twilight']) .cm-editor .md-tint:not(.md-ink) {
+  color: #253431;
+}
+.color-palette {
+  position: fixed;
+  z-index: 40;
+  width: min(288px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 10px 13px 7px;
+  color: var(--fg);
+  background: var(--float);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 12px 36px #0c302421,
+    0 2px 6px #112b2112;
+  font-size: 13px;
+}
+.color-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font-weight: 600;
+}
+.color-heading button {
+  padding: 0 6px;
+  height: 24px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+.color-heading button:hover {
+  color: var(--accent);
+}
+.color-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  justify-items: center;
+  gap: 5px;
+  padding: 7px 0 12px;
+}
+.color-row + .color-heading {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.color-row :is(button, input) {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 7px;
+  border: 1px solid #38434214;
+  transition: transform 0.12s;
+}
+.color-row :is(button, input):is(:hover, :focus-visible, [aria-pressed='true']) {
+  outline: 1.5px solid var(--bar);
+  outline-offset: 1px;
+}
+.color-row :is(button, input):hover {
+  transform: translateY(-1px);
+}
+.color-row input {
+  background:
+    radial-gradient(circle, var(--float) 36%, transparent 41%),
+    conic-gradient(#ef6064, #f6c96c, #77ca80, #57c6e2, #7d7bed, #e873bd, #ef6064);
+}
+.color-row input::-webkit-color-swatch-wrapper {
+  opacity: 0;
+}
+.color-row input::-moz-color-swatch {
+  opacity: 0;
+}
+.color-palette > button {
+  width: 100%;
+  height: 31px;
+  background: var(--layer);
+  color: var(--ui);
+}
+.color-palette > button:hover {
+  background: var(--hover);
+  color: var(--accent);
+}
+@media print {
+  .color-palette {
+    display: none;
+  }
+}

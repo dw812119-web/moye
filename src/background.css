@@ -1,0 +1,223 @@
+/* Keep the writing surface independent of CodeMirror's scrolling and document DOM. */
+@media screen {
+  #editor.has-writing-bg,
+  .background-dialog .bg-pick {
+    position: relative;
+    isolation: isolate;
+  }
+  #editor.has-writing-bg::before,
+  .background-dialog .bg-pick.has-writing-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--writing-image) center / cover no-repeat;
+    opacity: var(--writing-opacity);
+    filter: blur(var(--writing-blur));
+    clip-path: inset(0);
+    -webkit-mask-image: var(--writing-mask);
+    mask-image: var(--writing-mask);
+  }
+}
+
+/* Sit over the sidebar, leaving the document visible at its actual brightness. */
+dialog.background-dialog {
+  width: min(356px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 24px);
+  margin: auto auto auto clamp(12px, 2vw, 28px);
+  padding: 18px 20px 20px;
+  border-radius: 15px;
+  box-shadow:
+    0 12px 46px #0b28232b,
+    0 2px 8px #0b282311;
+  font-size: 13px;
+  overflow: auto;
+}
+.background-dialog::backdrop {
+  background: transparent;
+}
+.background-dialog button:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.bg-header,
+.bg-actions,
+.bg-arrows {
+  display: flex;
+  align-items: center;
+}
+.bg-header {
+  justify-content: space-between;
+  margin: 0 -5px 14px 0;
+}
+.bg-header h3 {
+  color: var(--ink);
+  margin: 0;
+  font-size: 17px;
+}
+.bg-header button,
+.bg-actions button:first-child {
+  color: var(--muted);
+}
+.background-dialog .bg-pick {
+  width: 100%;
+  height: 106px;
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.bg-pick:not(.has-writing-bg)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./assets/ink-lake.webp') center / cover no-repeat;
+  opacity: 0.75;
+}
+body:is([data-theme='night'], [data-theme='twilight']) .bg-pick:not(.has-writing-bg)::before {
+  background-image: url('./assets/ink-night.webp');
+}
+.bg-pick > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 7px;
+  color: var(--accent);
+  background: var(--float);
+  box-shadow:
+    0 2px 8px #163c3214,
+    0 0 0 1px var(--line);
+}
+.bg-pick.has-writing-bg > span {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+.bg-pick:hover > span {
+  background: var(--accent);
+  color: var(--bg);
+}
+.bg-note {
+  margin-top: 9px;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+}
+.bg-note.bg-error,
+.bg-actions button:first-child:hover {
+  color: var(--inline);
+}
+.bg-settings {
+  border: none;
+  padding: 0;
+  margin: 16px 0 18px;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.bg-settings:disabled {
+  opacity: 0.56;
+}
+.bg-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.bg-row output {
+  text-align: right;
+  color: var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.bg-row input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill)) center / 100% 4px
+    no-repeat;
+  width: 100%;
+  margin: 0;
+  height: 26px;
+  outline-color: var(--bar);
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.bg-row input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px #102e2533;
+}
+.bg-arrows {
+  grid-column: 2 / -1;
+  border-radius: 8px;
+  background: var(--layer);
+  padding: 3px;
+}
+.bg-arrows button {
+  flex: 1;
+  color: var(--ui);
+  height: 27px;
+  border-radius: 6px;
+}
+.bg-arrows button[aria-pressed='true'] {
+  background: var(--float);
+  color: var(--accent);
+  box-shadow:
+    0 1px 4px #0e221921,
+    0 0 0 1px var(--line);
+}
+.bg-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  gap: 8px;
+}
+.bg-actions button {
+  height: 33px;
+  padding: 0 16px;
+}
+.bg-actions button:first-child {
+  padding: 0 6px;
+  margin-left: -6px;
+}
+.bg-actions button:last-child {
+  background: var(--accent);
+  color: var(--bg);
+}
+.bg-actions button:last-child:hover {
+  filter: brightness(1.1);
+}
+@media (max-height: 490px), (max-width: 370px) {
+  dialog.background-dialog {
+    padding: 12px 16px 14px;
+  }
+  .bg-header {
+    margin-bottom: 8px;
+  }
+  .background-dialog .bg-pick {
+    height: 78px;
+  }
+  .bg-settings {
+    gap: 5px;
+    margin: 9px 0 12px;
+  }
+  .bg-actions {
+    padding-top: 10px;
+  }
+}
+@media print {
+  .background-dialog,
+  .background-dialog::backdrop {
+    display: none !important;
+  }
+}

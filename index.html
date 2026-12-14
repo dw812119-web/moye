@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>墨页</title>
+    <link rel="icon" href="/src/mark.svg" />
+  </head>
+  <body>
+    <header id="titlebar">
+      <div class="title-start">
+        <div id="side-heading" data-tauri-drag-region="false">
+          <div id="tabs" role="group" aria-label="侧栏视图">
+            <button id="files" aria-controls="sidebar">文件</button>
+            <button id="outline" aria-controls="sidebar">大纲</button>
+          </div>
+        </div>
+      </div>
+      <div id="document-bar">
+        <nav id="menus" aria-label="主菜单" data-tauri-drag-region="false"></nav>
+        <button id="leave-focus" title="退出专注模式 (Esc)">退出专注 <kbd>Esc</kbd></button>
+        <div id="window-title"><span id="title-name"></span></div>
+      </div>
+      <div class="title-end">
+        <div id="top-actions" data-tauri-drag-region="false"></div>
+        <div id="window-controls" role="group" aria-label="窗口控制" data-tauri-drag-region="false" hidden>
+          <button id="window-minimize" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5h11" /></svg>
+          </button>
+          <button id="window-maximize" title="最大化" aria-label="最大化">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect class="maximize-icon" x="3" y="3" width="10" height="10" rx="1" />
+              <path class="restore-icon" d="M5.5 4.5v-2h8v8h-2 M2.5 5.5h8v8h-8z" />
+              <path
+                class="exit-fullscreen-icon"
+                d="M1 5.5h4.5V1 M10.5 1v4.5H15 M1 10.5h4.5V15 M10.5 15v-4.5H15"
+              />
+            </svg>
+          </button>
+          <button id="window-close" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div id="sidebar"></div>
+      </aside>
+      <div
+        id="resizer"
+        role="separator"
+        aria-label="拖动调整侧栏，向左拖到底收起"
+        aria-orientation="vertical"
+        tabindex="0"
+        title="向左拖动收起，双击切换侧栏"
+      ></div>
+      <section id="page">
+        <div id="toolbar"></div>
+        <div id="editor"></div>
+      </section>
+    </main>
+    <footer>
+      <div id="sidebottom">
+        <div id="side-switch"></div>
+      </div>
+      <div id="status-left"></div>
+      <div class="grow"></div>
+      <div id="status-right"></div>
+    </footer>
+    <div id="popup" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="dialog">
+      <h3></h3>
+      <p></p>
+      <div id="choices"></div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
