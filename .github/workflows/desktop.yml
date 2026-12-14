@@ -1,42 +1,105 @@
-name: Import Moye v0.1.12
+name: Desktop builds
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
-    paths: [.github/workflows/desktop.yml]
+    tags: ['v*']
+  pull_request:
+
 permissions:
-  contents: write
-  actions: write
+  contents: read
 jobs:
-  unpack:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+            label: windows-x64
+          - os: ubuntu-24.04
+            bundles: deb,appimage
+            label: ubuntu-x64
+          - os: macos-latest
+            bundles: dmg
+            label: macos-universal
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verify and expand source archive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libgtk-3-dev librsvg2-dev libssl-dev libxdo-dev libfuse2t64 patchelf
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: node tests/production.mjs
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - if: runner.os != 'macOS'
+        run: pnpm tauri build --bundles ${{ matrix.bundles }} --ci
+      - if: runner.os == 'macOS'
+        run: pnpm tauri build --bundles dmg --target universal-apple-darwin --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moye-${{ matrix.label }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/**/release/bundle/nsis/*.exe
+            src-tauri/target/**/release/bundle/deb/*.deb
+            src-tauri/target/**/release/bundle/appimage/*.AppImage
+            src-tauri/target/**/release/bundle/dmg/*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: desktop
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: moye-*
+          path: bundles
+      - name: Verify and package desktop builds
         run: |
           set -euo pipefail
-          echo '6af84d1826a17196261c588920fa7a21436f258f78bbc30be02956d91c850071  Moye-0.1.12-source.zip' | sha256sum -c -
-          unzip -q Moye-0.1.12-source.zip -d "$RUNNER_TEMP"
-          git rm Moye-0.1.12-source.zip
-          rsync -a --exclude='.github' "$RUNNER_TEMP/Moye-0.1.12/" ./
-          git add -A
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m '[v0.1.12] - [2026-12-14]' -m '新增: 墨页完整源码、测试、文档和应用资源'
-          git push origin HEAD:main
-      - name: Verify final source tree after desktop workflow upload and start tagged build
+          version=$(node -p "require('./package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          prefix="Moye-$version"
+          mkdir assets
+          git archive --format=zip --prefix="$prefix/" -o "assets/$prefix-source.zip" HEAD
+          package() {
+            local platform="$1" pattern="$2" suffix="$3"
+            local files
+            mapfile -t files < <(find "bundles/moye-$platform" -type f -name "$pattern")
+            test "${#files[@]}" -eq 1
+            test -s "${files[0]}"
+            cp "${files[0]}" assets/
+            zip -jq "assets/$prefix-$platform-$suffix.zip" "${files[0]}" LICENSE src/assets/OFL.txt
+          }
+          package windows-x64 '*.exe' setup
+          package macos-universal '*.dmg' dmg
+          package ubuntu-x64 '*.deb' deb
+          package ubuntu-x64 '*.AppImage' AppImage
+          cd assets
+          for archive in *.zip; do unzip -tq "$archive"; done
+          sha256sum * > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - name: Create release draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          for attempt in {1..80}; do
-            git fetch -q origin main
-            if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = '3d5e3259ae19ab41b4d26fdfa372d1ae2120ef79' ]; then
-              git tag v0.1.12 FETCH_HEAD
-              git push origin refs/tags/v0.1.12
-              gh workflow run desktop.yml --ref v0.1.12
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+          gh release create "$GITHUB_REF_NAME" assets/* --draft --verify-tag \
+            --title "墨页 Moye $GITHUB_REF_NAME" --notes-file docs/release-notes.md
