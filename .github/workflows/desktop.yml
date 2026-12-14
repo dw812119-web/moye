@@ -1,0 +1,42 @@
+name: Import Moye v0.1.12
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/desktop.yml]
+permissions:
+  contents: write
+  actions: write
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and expand source archive
+        run: |
+          set -euo pipefail
+          echo '6af84d1826a17196261c588920fa7a21436f258f78bbc30be02956d91c850071  Moye-0.1.12-source.zip' | sha256sum -c -
+          unzip -q Moye-0.1.12-source.zip -d "$RUNNER_TEMP"
+          git rm Moye-0.1.12-source.zip
+          rsync -a --exclude='.github' "$RUNNER_TEMP/Moye-0.1.12/" ./
+          git add -A
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '[v0.1.12] - [2026-12-14]' -m '新增: 墨页完整源码、测试、文档和应用资源'
+          git push origin HEAD:main
+      - name: Verify final source tree after desktop workflow upload and start tagged build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..80}; do
+            git fetch -q origin main
+            if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = '3d5e3259ae19ab41b4d26fdfa372d1ae2120ef79' ]; then
+              git tag v0.1.12 FETCH_HEAD
+              git push origin refs/tags/v0.1.12
+              gh workflow run desktop.yml --ref v0.1.12
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
